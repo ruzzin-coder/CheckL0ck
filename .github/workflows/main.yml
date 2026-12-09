@@ -17,7 +17,10 @@ jobs:
 
       - name: Merge sources into single Tweak.xm and build .deb
         run: |
-          cat Checkl0ck/ChecklCPasscodeViewController.h Checkl0ck/ChecklCManager.h Checkl0ck/ChecklCPasscodeViewController.m Checkl0ck/ChecklCManager.m Checkl0ck/Tweak.xm > Checkl0ck/AllInOne.xm
+          cat Checkl0ck/ChecklCPasscodeViewController.h Checkl0ck/ChecklCManager.h Checkl0ck/ChecklCPasscodeViewController.m Checkl0ck/ChecklCManager.m > Checkl0ck/AllInOne.xm
+          echo "" >> Checkl0ck/AllInOne.xm
+          echo "%end" >> Checkl0ck/AllInOne.xm
+          cat Checkl0ck/Tweak.xm >> Checkl0ck/AllInOne.xm
           sed -i '/#import "Checkl/d' Checkl0ck/AllInOne.xm
           sed -i '1i @class ChecklCPasscodeViewController;' Checkl0ck/AllInOne.xm
           sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/AllInOne.xm/' Makefile
