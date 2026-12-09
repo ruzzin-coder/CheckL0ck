@@ -15,12 +15,14 @@ jobs:
       - name: Install Theos
         uses: Randomblock1/theos-action@v1.6
 
-      - name: Build .deb package
+      - name: Check files and build
         run: |
+          ls -la
+          cat Makefile
           make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
         with:
           name: CheckL0ck-rootless-deb
-          path: packages/*.deb
+          path: "**/packages/*.deb"
