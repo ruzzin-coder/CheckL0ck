@@ -41,26 +41,6 @@ jobs:
           cat << 'EOF' > Checkl0ck/FixedTweak.xm
           #import "ChecklCManager.h"
 
-          @interface ChecklCPasscodeViewController : UIViewController
-          @property (nonatomic, assign) BOOL biometricAvailable;
-          @property (nonatomic, assign) BOOL faceIDAvailable;
-          @property (nonatomic, assign) BOOL confirmMode;
-          @property (nonatomic, copy) void (^onSuccess)(NSString *entered);
-          @property (nonatomic, copy) void (^onFailure)(void);
-          @property (nonatomic, copy) void (^onCancel)(void);
-          - (void)configureWithTitle:(NSString *)title subtitle:(NSString *)subtitle;
-          - (void)showError:(NSString *)error;
-          - (void)resetInput;
-          - (void)showErrorAnimation;
-          @end
-
-          @implementation ChecklCPasscodeViewController
-          - (void)configureWithTitle:(NSString *)title subtitle:(NSString *)subtitle { self.title = title; }
-          - (void)showError:(NSString *)error {}
-          - (void)resetInput {}
-          - (void)showErrorAnimation {}
-          @end
-
           @implementation ChecklCManager
           + (instancetype)sharedInstance {
               static ChecklCManager *s = nil;
@@ -83,6 +63,22 @@ jobs:
               %orig;
           }
           %end
+          EOF
+
+          cat << 'EOF' > layout/Library/PreferenceBundles/ChecklCPrefsController.m
+          #import <Preferences/PSListController.h>
+
+          @interface ChecklCPrefsController : PSListController
+          @end
+
+          @implementation ChecklCPrefsController
+          - (NSArray *)specifiers {
+              if (!_specifiers) {
+                  _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
+              }
+              return _specifiers;
+          }
+          @end
           EOF
 
           sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/FixedTweak.xm/' Makefile
