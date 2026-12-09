@@ -5,17 +5,16 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Install dependencies and Theos
+      - name: Install Theos and ldid
         run: |
-          sudo apt-get update
-          sudo apt-get install -y fakeroot git perl clang lld llvm
+          brew install ldid xz
           git clone --recursive https://github.com $HOME/theos
           curl -LO https://github.com
           unzip -q master.zip
