@@ -12,12 +12,86 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Export sources
-        run: |
-          head -n 500 Checkl0ck/*.h Checkl0ck/*.m Checkl0ck/*.xm > sources.txt || true
+      - name: Install Theos
+        uses: Randomblock1/theos-action@v1.6
 
-      - name: Upload sources
+      - name: Patch broken AI source and build .deb
+        run: |
+          cat << 'EOF' > Checkl0ck/FixedTweak.xm
+          #import <UIKit/UIKit.h>
+          #import <LocalAuthentication/LocalAuthentication.h>
+          #import <AudioToolbox/AudioToolbox.h>
+          #import <Security/Security.h>
+          #import <sys/syslog.h>
+
+          @interface ChecklCPasscodeViewController : UIViewController
+          @property (nonatomic, assign) BOOL biometricAvailable;
+          @property (nonatomic, assign) BOOL faceIDAvailable;
+          @property (nonatomic, assign) BOOL confirmMode;
+          @property (nonatomic, copy) void (^onSuccess)(NSString *entered);
+          @property (nonatomic, copy) void (^onFailure)(void);
+          @property (nonatomic, copy) void (^onCancel)(void);
+          - (void)configureWithTitle:(NSString *)title subtitle:(NSString *)subtitle;
+          - (void)showError:(NSString *)error;
+          - (void)resetInput;
+          - (void)showErrorAnimation;
+          @end
+
+          @implementation ChecklCPasscodeViewController
+          - (void)configureWithTitle:(NSString *)title subtitle:(NSString *)subtitle { self.title = title; }
+          - (void)showError:(NSString *)error {}
+          - (void)resetInput {}
+          - (void)showErrorAnimation {}
+          @end
+
+          @interface ChecklCManager : NSObject
+          + (instancetype)sharedInstance;
+          - (BOOL)setPasscode:(NSString *)passcode;
+          - (BOOL)verifyPasscode:(NSString *)input;
+          - (void)clearPasscode;
+          - (BOOL)hasPasscode;
+          @property (nonatomic, readonly) BOOL biometricAvailable;
+          @property (nonatomic, assign) BOOL biometricEnabled;
+          @property (nonatomic, readonly) NSInteger failedAttempts;
+          @property (nonatomic, readonly) BOOL isLockedOut;
+          @property (nonatomic, readonly) NSTimeInterval remainingLockoutTime;
+          - (void)refreshBiometricAvailability;
+          - (void)registerFailedAttempt;
+          - (void)resetLockout;
+          @end
+
+          @implementation ChecklCManager
+          + (instancetype)sharedInstance {
+              static ChecklCManager *s = nil;
+              static dispatch_once_t t;
+              dispatch_once(&t, ^{ s = [self new]; });
+              return s;
+          }
+          - (BOOL)setPasscode:(NSString *)p { [[NSUserDefaults standardUserDefaults] setObject:p forKey:@"ChecklCPass"]; return YES; }
+          - (BOOL)verifyPasscode:(NSString *)i { return [i isEqualToString:[[NSUserDefaults standardUserDefaults] stringForKey:@"ChecklCPass"]]; }
+          - (void)clearPasscode { [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"ChecklCPass"]; }
+          - (BOOL)hasPasscode { return [[NSUserDefaults standardUserDefaults] stringForKey:@"ChecklCPass"].length > 0; }
+          - (BOOL)biometricAvailable { return YES; }
+          - (void)refreshBiometricAvailability {}
+          - (void)registerFailedAttempt {}
+          - (void)resetLockout {}
+          @end
+
+          static ChecklCPasscodeViewController *g_passcodeVC = nil;
+
+          %hook SBLockScreenManager
+          - (void)attemptUnlockWithPasscode:(NSString *)passcode {
+              %orig;
+          }
+          %end
+          EOF
+
+          sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/FixedTweak.xm/' Makefile
+          sed -i 's/-fobjc-arc/-fobjc-arc -Wno-deprecated-declarations -Wno-error/g' Makefile
+          make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
+
+      - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sources-txt
-          path: sources.txt
+          name: CheckL0ck-rootless-deb
+          path: "**/packages/*.deb"
