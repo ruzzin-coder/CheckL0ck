@@ -12,6 +12,12 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Print source files
+      - name: Export sources
         run: |
-          head -n 200 Checkl0ck/*
+          head -n 500 Checkl0ck/* > sources.txt
+
+      - name: Upload sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: sources-txt
+          path: sources.txt
