@@ -15,13 +15,13 @@ jobs:
       - name: Install Theos
         uses: Randomblock1/theos-action@v1.6
 
-      - name: Fix code issues and build .deb
+      - name: Merge sources into single Tweak.xm and build .deb
         run: |
-          mv Checkl0ck/ChecklCManager.m Checkl0ck/ChecklCManager.xm
-          mv Checkl0ck/ChecklCPasscodeViewController.m Checkl0ck/ChecklCPasscodeViewController.xm
-          sed -i '1i @class ChecklCPasscodeViewController;' Checkl0ck/ChecklCManager.h
-          sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/Tweak.xm Checkl0ck\/ChecklCManager.xm Checkl0ck\/ChecklCPasscodeViewController.xm/' Makefile
-          sed -i 's/-fobjc-arc/-fobjc-arc -Wno-deprecated-declarations -Wno-error/g' Makefile
+          cat Checkl0ck/ChecklCPasscodeViewController.h Checkl0ck/ChecklCManager.h Checkl0ck/ChecklCPasscodeViewController.m Checkl0ck/ChecklCManager.m Checkl0ck/Tweak.xm > Checkl0ck/AllInOne.xm
+          sed -i '/#import "Checkl/d' Checkl0ck/AllInOne.xm
+          sed -i '1i @class ChecklCPasscodeViewController;' Checkl0ck/AllInOne.xm
+          sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/AllInOne.xm/' Makefile
+          sed -i 's/-fobjc-arc/-fobjc-arc -Wno-deprecated-declarations -Wno-nullability-completeness -Wno-error/g' Makefile
           make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb artifact
