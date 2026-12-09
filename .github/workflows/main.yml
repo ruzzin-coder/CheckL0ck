@@ -1,4 +1,4 @@
-name: Build Rootless DEB
+name: Build Rootless and Rootful DEB
 
 on:
   workflow_dispatch:
@@ -17,6 +17,9 @@ jobs:
 
       - name: Patch broken AI source and build .deb
         run: |
+          sed -i '/^Depends:/d' control
+          echo "Depends: mobilesubstrate" >> control
+
           cat << 'EOF' > ChecklC.plist
           { Filter = { Bundles = ( "com.apple.springboard" ); }; }
           EOF
@@ -87,10 +90,13 @@ jobs:
 
           sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/FixedTweak.xm/' Makefile
           sed -i 's/-fobjc-arc/-fobjc-arc -ICheckl0ck -Wno-deprecated-declarations -Wno-error/g' Makefile
-          make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
 
-      - name: Upload .deb artifact
+          make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
+          make clean
+          make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0
+
+      - name: Upload .deb artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CheckL0ck-rootless-deb
+          name: CheckL0ck-both-debs
           path: "**/packages/*.deb"
