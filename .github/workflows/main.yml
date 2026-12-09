@@ -92,8 +92,8 @@ jobs:
           sed -i 's/-fobjc-arc/-fobjc-arc -ICheckl0ck -Wno-deprecated-declarations -Wno-error/g' Makefile
 
           make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
-          make clean
-          make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0
+          make clean TARGET=iphone:clang:latest:15.0
+          make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=
 
       - name: Upload .deb artifacts
         uses: actions/upload-artifact@v4
