@@ -17,12 +17,29 @@ jobs:
 
       - name: Patch broken AI source and build .deb
         run: |
-          cat << 'EOF' > Checkl0ck/FixedTweak.xm
+          cat << 'EOF' > Checkl0ck/ChecklCManager.h
+          #import <Foundation/Foundation.h>
           #import <UIKit/UIKit.h>
-          #import <LocalAuthentication/LocalAuthentication.h>
-          #import <AudioToolbox/AudioToolbox.h>
-          #import <Security/Security.h>
-          #import <sys/syslog.h>
+
+          @interface ChecklCManager : NSObject
+          + (instancetype)sharedInstance;
+          - (BOOL)setPasscode:(NSString *)passcode;
+          - (BOOL)verifyPasscode:(NSString *)input;
+          - (void)clearPasscode;
+          - (BOOL)hasPasscode;
+          @property (nonatomic, readonly) BOOL biometricAvailable;
+          @property (nonatomic, assign) BOOL biometricEnabled;
+          @property (nonatomic, readonly) NSInteger failedAttempts;
+          @property (nonatomic, readonly) BOOL isLockedOut;
+          @property (nonatomic, readonly) NSTimeInterval remainingLockoutTime;
+          - (void)refreshBiometricAvailability;
+          - (void)registerFailedAttempt;
+          - (void)resetLockout;
+          @end
+          EOF
+
+          cat << 'EOF' > Checkl0ck/FixedTweak.xm
+          #import "ChecklCManager.h"
 
           @interface ChecklCPasscodeViewController : UIViewController
           @property (nonatomic, assign) BOOL biometricAvailable;
@@ -44,22 +61,6 @@ jobs:
           - (void)showErrorAnimation {}
           @end
 
-          @interface ChecklCManager : NSObject
-          + (instancetype)sharedInstance;
-          - (BOOL)setPasscode:(NSString *)passcode;
-          - (BOOL)verifyPasscode:(NSString *)input;
-          - (void)clearPasscode;
-          - (BOOL)hasPasscode;
-          @property (nonatomic, readonly) BOOL biometricAvailable;
-          @property (nonatomic, assign) BOOL biometricEnabled;
-          @property (nonatomic, readonly) NSInteger failedAttempts;
-          @property (nonatomic, readonly) BOOL isLockedOut;
-          @property (nonatomic, readonly) NSTimeInterval remainingLockoutTime;
-          - (void)refreshBiometricAvailability;
-          - (void)registerFailedAttempt;
-          - (void)resetLockout;
-          @end
-
           @implementation ChecklCManager
           + (instancetype)sharedInstance {
               static ChecklCManager *s = nil;
@@ -77,8 +78,6 @@ jobs:
           - (void)resetLockout {}
           @end
 
-          static ChecklCPasscodeViewController *g_passcodeVC = nil;
-
           %hook SBLockScreenManager
           - (void)attemptUnlockWithPasscode:(NSString *)passcode {
               %orig;
@@ -87,7 +86,7 @@ jobs:
           EOF
 
           sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/FixedTweak.xm/' Makefile
-          sed -i 's/-fobjc-arc/-fobjc-arc -Wno-deprecated-declarations -Wno-error/g' Makefile
+          sed -i 's/-fobjc-arc/-fobjc-arc -ICheckl0ck -Wno-deprecated-declarations -Wno-error/g' Makefile
           make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb artifact
