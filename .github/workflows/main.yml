@@ -16,10 +16,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot git perl clang lld llvm unzip curl
-          git clone --recursive https://github.com $HOME/theos
-          curl -LO https://github.com
+          GH="https://github.com"
+          git clone --recursive "$GH/theos/theos.git" "$HOME/theos"
+          curl -LO "$GH/theos/sdks/archive/master.zip"
           unzip -q master.zip
-          mv sdks-master/*.sdk $HOME/theos/sdks/
+          mv sdks-master/*.sdk "$HOME/theos/sdks/"
           rm -rf master.zip sdks-master
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
