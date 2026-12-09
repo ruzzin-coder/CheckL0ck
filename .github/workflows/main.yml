@@ -12,9 +12,15 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Theos
+      - name: Install dependencies and Theos
         run: |
-          bash -c "$(curl -fsSL https://githubusercontent.com)"
+          sudo apt-get update
+          sudo apt-get install -y fakeroot git perl clang lld llvm
+          git clone --recursive https://github.com $HOME/theos
+          curl -LO https://github.com
+          unzip -q master.zip
+          mv sdks-master/*.sdk $HOME/theos/sdks/
+          rm -rf master.zip sdks-master
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Build .deb package
