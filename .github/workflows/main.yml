@@ -15,10 +15,9 @@ jobs:
       - name: Install Theos
         uses: Randomblock1/theos-action@v1.6
 
-      - name: Check files and build
+      - name: Fix Makefile paths and build .deb
         run: |
-          ls -la
-          cat Makefile
+          sed -i 's/ChecklC_FILES = Tweak.xm ChecklCManager.m ChecklCPasscodeViewController.m/ChecklC_FILES = Checkl0ck\/Tweak.xm Checkl0ck\/ChecklCManager.m Checkl0ck\/ChecklCPasscodeViewController.m/' Makefile
           make package FINALPACKAGE=1 TARGET=iphone:clang:latest:15.0 THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload .deb artifact
