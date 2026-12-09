@@ -12,8 +12,10 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup Theos
-        uses: elihwyma/theos-action@main
+      - name: Install Theos
+        run: |
+          bash -c "$(curl -fsSL https://githubusercontent.com)"
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Build .deb package
         run: |
