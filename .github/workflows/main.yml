@@ -17,6 +17,10 @@ jobs:
 
       - name: Patch broken AI source and build .deb
         run: |
+          cat << 'EOF' > ChecklC.plist
+          { Filter = { Bundles = ( "com.apple.springboard" ); }; }
+          EOF
+
           cat << 'EOF' > Checkl0ck/ChecklCManager.h
           #import <Foundation/Foundation.h>
           #import <UIKit/UIKit.h>
